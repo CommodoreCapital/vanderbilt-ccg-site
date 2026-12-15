@@ -18,6 +18,10 @@ export async function onRequestPost({ request, env, data: ctx }) {
   for (const k of REQUIRED)
     if (!(k in content)) return json({ error: 'invalid', message: `Missing "${k}" — refusing to save.` }, 400);
 
+  const apply = content.apply || {};
+  if (apply.isOpen && !/^https?:\/\/\S+$/i.test(String(apply.url || '').trim()))
+    return json({ error: 'invalid', message: 'Applications are set to Open but there is no application form link. Add the link, or switch to Closed.' }, 400);
+
   const text = JSON.stringify(content);
   if (text.length > MAX_BYTES)
     return json({ error: 'too big', message: `Content is ${Math.round(text.length / 1024)}KB; limit is ${MAX_BYTES / 1024}KB.` }, 413);

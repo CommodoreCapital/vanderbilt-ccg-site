@@ -249,6 +249,14 @@
     initAccordions(el);
   };
 
+  /* Applications only count as open when there is a real form to send people
+     to. "Open" with a blank link would give every Apply button a dead href, so
+     treat that as closed. */
+  function applyIsLive(d) {
+    var a = d.apply || {};
+    return !!a.isOpen && /^https?:\/\/\S+$/i.test(String(a.url || '').trim());
+  }
+
   /* The closed-applications settings, with sensible fallbacks. Content saved
      from the dashboard before this screen existed has no "closed" block. */
   function closedInfo(d) {
@@ -290,7 +298,7 @@
   R.applyCta = function (el, d) {
     var a = d.apply;
     var where = el.getAttribute('data-track-label') || 'cta';
-    if (!a.isOpen) {
+    if (!applyIsLive(d)) {
       // data-compact marks a slot that sits in a row of buttons (the home hero),
       // where a paragraph would break the layout.
       var link = '<a class="btn btn--ghost" href="apply.html">See when we reopen' +
@@ -307,7 +315,7 @@
 
   R.applyStatus = function (el, d) {
     var a = d.apply;
-    if (!a.isOpen) { el.innerHTML = '<span class="cta__status">Applications closed</span>'; return; }
+    if (!applyIsLive(d)) { el.innerHTML = '<span class="cta__status">Applications closed</span>'; return; }
     el.innerHTML = '<span class="cta__status"><span class="cta__dot"></span>' + esc(a.headline) + '</span>';
   };
 
@@ -319,12 +327,24 @@
   R.linkedin       = function (el, d) { el.setAttribute('href', d.org.linkedin); };
   R.instagram      = function (el, d) { el.setAttribute('href', d.org.instagram); };
 
+  // Section headings on the team page. A blank one keeps the text in the HTML.
+  R.execHeading    = function (el, d) { if (d.executiveBoard.heading)    el.textContent = d.executiveBoard.heading; };
+  R.mdsHeading     = function (el, d) { if (d.managingDirectors.heading) el.textContent = d.managingDirectors.heading; };
+
+  /* The footer's "Email us" link. Uses the contact email set in the dashboard,
+     or else the first board member who lists one, so it follows the board. */
+  R.contactEmail = function (el, d) {
+    var first = d.executiveBoard.members.filter(function (m) { return m.email; })[0];
+    var email = d.org.contactEmail || (first && first.email);
+    if (email) el.setAttribute('href', 'mailto:' + email);
+  };
+
   /* Show or hide whole blocks depending on whether applications are open.
      <section data-when="closed"> appears only while they are closed, and
      <... data-when="open"> only while they are open. Runs before rendering so
      nothing hidden is ever measured by the reveal observer. */
   function gateByApplyState(d) {
-    var open = !!(d.apply && d.apply.isOpen);
+    var open = applyIsLive(d);
     var showFaqs = open || closedInfo(d).showFaqs;
     document.documentElement.setAttribute('data-apply', open ? 'open' : 'closed');
     $$('[data-when]').forEach(function (el) {

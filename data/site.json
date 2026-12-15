@@ -1,5 +1,5 @@
 {
-  "_README": "This is the ONLY file most people need to edit. Change text here and the website updates. Keep the commas and quotes exactly as they are — if the site goes blank, you probably deleted a comma. Paste the file into jsonlint.com to check it.",
+  "_README": "BACKUP COPY. The live site uses the content saved from the dashboard, so editing this file does not change it. See EDITING.md.",
   "org": {
     "name": "Commodore Capital Group",
     "shortName": "CCG",
@@ -12,6 +12,7 @@
     ],
     "linkedin": "https://www.linkedin.com/company/commodore-capital-group/mycompany/",
     "instagram": "https://www.instagram.com/vanderbilt_ccg/",
+    "contactEmail": "",
     "foundedYear": 2022
   },
   "apply": {

@@ -12,12 +12,14 @@ No password — you sign in as yourself through Cloudflare. If you can't get in,
 ask whoever runs the Cloudflare account to add your email (see `DEPLOY.md`,
 "Handing it to next year's board").
 
-Four tabs cover almost everything the club changes year to year:
+Six tabs cover almost everything the club changes year to year:
 
 ### Apply link
 The single most important one. Change the Google Form URL here when you make a
 new form — **every Apply button on the site updates at once**, and click
 tracking keeps working with no extra steps.
+
+The dashboard won't let you save **Open** with the link left blank.
 
 You can also flip applications **Open / Closed**. Closed does two things:
 
@@ -40,13 +42,28 @@ Edit names, roles, emails, LinkedIn URLs and bios for the executive board and
 the managing directors. **Change** on a headshot uploads a new photo. Arrows
 reorder people, ✕ removes them, **+ Add person** adds one.
 
-Portrait photos look best. Max 2 MB — if a photo is rejected, open it in
+Each group's heading on the Our Team page (e.g. *Executive Board 2026*) is
+editable here too, so remember to change the year. **Contact email** sets where
+the "Email us" link at the bottom of every page goes; left blank, it uses the
+first board member who lists an email.
+
+Portrait photos look best. Max 8 MB, though smaller loads faster — if a photo is rejected, open it in
 Preview, *Tools → Adjust Size*, set the width to about 800 pixels, and save.
 
 ### Analyst classes
 One class per block, **one name per line**. Use **+ Add a class** for a new
 semester; the top block shows first on the Our Team page. The count updates as
 you type.
+
+### Deal reports
+**+ Upload a report** adds a PDF (max 8 MB) to the top of the list; then fill in
+its title, date and type. The order here is the order on the Deal Reports page,
+so use the arrows to move things. `type` fills the filter buttons: reuse one
+(`M&A`, `Take-Private`, `Venture`, `Real Estate`) or type a new one and a filter
+button appears by itself.
+
+### Mission & FAQs
+The three mission pillars on the homepage, and the questions on the Apply page.
 
 ### Logo slider
 The scrolling row of firm logos on the homepage. **+ Add a logo** uploads an
@@ -62,42 +79,19 @@ If you close the tab with unsaved changes, the browser will warn you.
 
 ---
 
-## 2. Editing the file directly (rare)
+## 2. Editing the files on GitHub (rare)
 
-Everything the dashboard doesn't cover — the mission text, the FAQs, the
-homepage statistics, deal reports — lives in **`data/site.json`** in the GitHub
-repo.
+A few fixed lines, such as the big homepage headline and the page
+introductions, are written straight into the `.html` files. Open the file on
+GitHub, click the **pencil** icon, change the words, and **Commit changes**. The
+site rebuilds in about a minute.
 
-1. Open `data/site.json` on GitHub → click the **pencil** icon.
-2. Make your change → **Commit changes**. The site rebuilds in about a minute.
+### Don't edit `data/site.json` to change the site
 
-> **The one rule:** JSON is fussy about commas and quotes. Every entry needs a
-> comma after it *except the last one in a list*. If something breaks, paste the
-> file into <https://jsonlint.com> — it points at the exact typo. Or undo your
-> commit on GitHub.
-
-### Adding a deal report
-1. Upload the PDF into the `reports/` folder on GitHub (**Add file → Upload files**).
-2. Add an entry at the **top** of `"dealReports"`:
-
-```json
-{ "title": "Company X Acquires Y", "date": "March 2026", "sortDate": "2026-03-01",
-  "type": "M&A", "file": "company-x-y.pdf" },
-```
-
-`sortDate` controls the order (newest first). `type` fills the filter buttons —
-reuse one (`M&A`, `Take-Private`, `Venture`, `Real Estate`) or invent a new one
-and a filter button appears by itself.
-
-### How the two methods fit together
-
-`data/site.json` is the **starting point**. The moment you press Save in the
-dashboard, the dashboard's version takes over and is what visitors see.
-
-That means: **after you've used the dashboard, editing `data/site.json` will no
-longer change those parts of the site.** Use the dashboard for anything it
-covers, and the file only for the things it doesn't (FAQs, mission, stats, deal
-reports) — those pass straight through either way.
+`data/site.json` was only the **starting point**. The first time anyone pressed
+Save in the dashboard, the dashboard's version replaced **all** of it, and that
+is what visitors see. Editing the file now changes nothing on the live site. It
+is kept as a backup for when the dashboard's version can't be reached.
 
 ---
 
@@ -105,7 +99,7 @@ reports) — those pass straight through either way.
 
 | Path | What it is |
 |---|---|
-| `data/site.json` | Starting content: text, people, reports, FAQs |
+| `data/site.json` | Backup copy of the content. Not what visitors normally see. |
 | `index.html` `team.html` `deal-reports.html` `apply.html` | The four public pages |
 | `dashboard.html` | Analytics + the site editor (staff only) |
 | `assets/js/site.js` | Fills the public pages with content |

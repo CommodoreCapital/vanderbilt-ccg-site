@@ -42,22 +42,40 @@ function markDirty() {
 /* ---------------- loading ---------------- */
 function load() {
   mount.innerHTML = '<div class="empty">Loading the site content…</div>';
-  fetch('/api/content')
-    .then(function (r) { return r.status === 200 ? r.json() : fetch('data/site.json').then(function (x) { return x.json(); }); })
-    .catch(function () { return fetch('data/site.json').then(function (x) { return x.json(); }); })
+  // Only a 204 means "nothing has been saved yet", when the repo's copy is the
+  // right starting point. On any other failure, stop: opening the repo's older
+  // copy here would let one click of Save replace the live site with it.
+  fetch('/api/content', { cache: 'no-store' })
+    .then(function (r) {
+      if (r.status === 200) return r.json();
+      if (r.status !== 204) throw new Error('HTTP ' + r.status);
+      return fetch('data/site.json').then(function (x) {
+        if (!x.ok) throw new Error('HTTP ' + x.status);
+        return x.json();
+      });
+    })
     .then(function (d) {
       data = d;
       original = JSON.stringify(d);
       render();
     })
     .catch(function (e) {
-      mount.innerHTML = '<div class="setup">Could not load the site content. ' + esc(String(e)) + '</div>';
+      mount.innerHTML = '<div class="setup"><strong>Could not load the current site content.</strong><br>' +
+        'Editing is switched off so the live site cannot be overwritten by an older copy. ' +
+        'Nothing has changed on the website. (' + esc(String(e && e.message || e)) + ')<br><br>' +
+        '<button class="btn" id="retryLoad">Try again</button></div>';
+      $('#retryLoad').addEventListener('click', load);
     });
 }
 
 /* ---------------- saving ---------------- */
 function save(btn) {
   var msg = $('#saveMsg');
+  if (data.apply.isOpen && !/^https?:\/\/\S+$/i.test(String(data.apply.url || '').trim())) {
+    msg.textContent = 'Not saved: applications are set to Open but there is no form link. Add the link, or switch to Closed.';
+    msg.className = 'savemsg is-bad';
+    return;
+  }
   btn.disabled = true; msg.textContent = 'Saving…'; msg.className = 'savemsg';
   fetch('/api/admin/content', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -128,6 +146,7 @@ function render() {
       '<button class="ed-tab" data-sec="classes">Analyst classes</button>' +
       '<button class="ed-tab" data-sec="reports">Deal reports</button>' +
       '<button class="ed-tab" data-sec="slider">Logo slider</button>' +
+      '<button class="ed-tab" data-sec="text">Mission &amp; FAQs</button>' +
     '</div>' +
     '<div id="edBody"></div>' +
     '<div class="savebar" id="saveBar">' +
@@ -158,6 +177,7 @@ function section(name) {
   if (name === 'classes') return secClasses(b);
   if (name === 'reports') return secReports(b);
   if (name === 'slider')  return secSlider(b);
+  if (name === 'text')    return secText(b);
 }
 
 function field(label, value, hint, key, type) {
@@ -278,11 +298,20 @@ function secApply(b) {
 /* ---- Exec team + Managing Directors ---- */
 function secExec(b) {
   b.innerHTML =
+    '<div class="card"><h3 class="card__title">Contact email</h3>' +
+      '<p class="card__note" style="margin-bottom:18px">Where the "Email us" link at the bottom of every page goes.</p>' +
+      '<label class="fld"><input class="fld__i" id="contactEmail" type="email" aria-label="Contact email" value="' +
+        esc(data.org.contactEmail || '') + '">' +
+      '<span class="fld__h">Leave blank to use the first board member below who lists an email.</span></label></div>' +
     group('executiveBoard', 'Executive board') +
     group('managingDirectors', 'Managing directors');
 
   ['executiveBoard', 'managingDirectors'].forEach(function (g) {
     wireGroup(b, g);
+  });
+
+  $('#contactEmail').addEventListener('input', function () {
+    data.org.contactEmail = this.value.trim(); markDirty();
   });
 }
 
@@ -292,6 +321,8 @@ function group(g, title) {
     '<div class="card__head"><div><h3 class="card__title">' + esc(title) + '</h3>' +
       '<div class="card__note">Drag is not needed — use the arrows to reorder.</div></div>' +
       '<button class="toggle" data-add="' + g + '">+ Add person</button></div>' +
+    '<label class="fld"><span class="fld__l">Heading on the Our Team page</span>' +
+      '<input class="fld__i" data-heading="' + g + '" value="' + esc(data[g].heading || '') + '"></label>' +
     '<div class="people">' + members.map(function (m, i) { return personCard(g, m, i, members.length); }).join('') + '</div>' +
   '</div>';
 }
@@ -321,6 +352,10 @@ function personCard(g, m, i, n) {
 function wireGroup(root, g) {
   var card = root.querySelector('[data-group="' + g + '"]');
   var members = data[g].members;
+
+  card.querySelector('[data-heading]').addEventListener('input', function () {
+    data[g].heading = this.value; markDirty();
+  });
 
   card.querySelector('[data-add="' + g + '"]').addEventListener('click', function () {
     members.push({ name: '', role: '', email: '', linkedin: '', photo: '', bio: '' });
@@ -722,6 +757,63 @@ function secSlider(b) {
     row.querySelector('[data-del]').addEventListener('click', function () {
       if (!confirm('Remove ' + (data.placements[i].name || 'this logo') + ' from the slider?')) return;
       data.placements.splice(i, 1); markDirty(); secSlider($('#edBody'));
+    });
+  });
+}
+
+/* ---- Mission pillars + FAQs ---- */
+function secText(b) {
+  var faqs = data.faqs;
+  b.innerHTML =
+    '<div class="card"><h3 class="card__title">Mission pillars</h3>' +
+      '<p class="card__note" style="margin-bottom:18px">The three columns under "Our Mission" on the homepage.</p>' +
+      data.pillars.map(function (p, i) {
+        return '<div class="klass" data-pillar="' + i + '">' +
+          field('Title', p.name, '', 'name') + area('Text', p.body, '', 'body', 4) + '</div>';
+      }).join('') +
+    '</div>' +
+    '<div class="card" style="margin-top:12px">' +
+      '<div class="card__head"><div><h3 class="card__title">Frequently asked questions</h3>' +
+      '<div class="card__note">Shown on the Apply page, in this order.</div></div>' +
+      '<button class="toggle" id="addFaq">+ Add a question</button></div>' +
+      faqs.map(function (f, i) {
+        return '<div class="klass" data-faq="' + i + '">' +
+          '<div class="klass__head">' +
+            '<input class="fld__i klass__term" data-k="q" value="' + esc(f.q || '') + '" placeholder="Question" aria-label="Question">' +
+            '<button class="iconbtn" data-mv="-1" ' + (i === 0 ? 'disabled' : '') + ' title="Move up">↑</button>' +
+            '<button class="iconbtn" data-mv="1" ' + (i === faqs.length - 1 ? 'disabled' : '') + ' title="Move down">↓</button>' +
+            '<button class="iconbtn iconbtn--del" data-del="1" title="Remove">✕</button>' +
+          '</div>' +
+          '<textarea class="fld__i fld__t" data-k="a" rows="4" placeholder="Answer" aria-label="Answer">' + esc(f.a || '') + '</textarea>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+
+  function bind(row, obj) {
+    $$('[data-k]', row).forEach(function (inp) {
+      inp.addEventListener('input', function () { obj[inp.getAttribute('data-k')] = inp.value; markDirty(); });
+    });
+  }
+  $$('[data-pillar]', b).forEach(function (row) { bind(row, data.pillars[+row.getAttribute('data-pillar')]); });
+
+  $('#addFaq').addEventListener('click', function () {
+    faqs.push({ q: '', a: '' }); markDirty(); secText(b);
+    $$('[data-faq] [data-k="q"]', b).pop().focus();
+  });
+  $$('[data-faq]', b).forEach(function (row) {
+    var i = +row.getAttribute('data-faq');
+    bind(row, faqs[i]);
+    $$('[data-mv]', row).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var j = i + (+btn.getAttribute('data-mv'));
+        if (j < 0 || j >= faqs.length) return;
+        var t = faqs[i]; faqs[i] = faqs[j]; faqs[j] = t;
+        markDirty(); secText(b);
+      });
+    });
+    row.querySelector('[data-del]').addEventListener('click', function () {
+      if (!confirm('Remove "' + (faqs[i].q || 'this question') + '"?')) return;
+      faqs.splice(i, 1); markDirty(); secText(b);
     });
   });
 }
