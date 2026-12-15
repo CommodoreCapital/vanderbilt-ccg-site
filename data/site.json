@@ -166,25 +166,25 @@
     ]
   },
   "managingDirectors": {
-    "heading": "Managing Directors",
+    "heading": "Senior Advisory Board",
     "members": [
       {
         "name": "Caroline Caggiano",
-        "role": "Managing Director",
+        "role": "Senior Advisor",
         "linkedin": "https://www.linkedin.com/in/caroline-caggiano-b03883293/",
         "photo": "caroline-caggiano.jpg",
         "bio": ""
       },
       {
         "name": "Gus Collins",
-        "role": "Managing Director",
+        "role": "Senior Advisor",
         "linkedin": "https://www.linkedin.com/in/gus-collins-31abb928b/",
         "photo": "gus-collins.jpg",
         "bio": ""
       },
       {
         "name": "Sasha Rafiy",
-        "role": "Managing Director",
+        "role": "Senior Advisor",
         "linkedin": "https://www.linkedin.com/in/sasha-rafiy/",
         "photo": "sasha-rafiy.jpg",
         "bio": ""

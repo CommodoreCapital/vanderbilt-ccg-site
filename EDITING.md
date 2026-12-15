@@ -39,7 +39,7 @@ gone stale.
 
 ### Exec team
 Edit names, roles, emails, LinkedIn URLs and bios for the executive board and
-the managing directors. **Change** on a headshot uploads a new photo. Arrows
+the senior advisory board. **Change** on a headshot uploads a new photo. Arrows
 reorder people, ✕ removes them, **+ Add person** adds one.
 
 Each group's heading on the Our Team page (e.g. *Executive Board 2026*) is

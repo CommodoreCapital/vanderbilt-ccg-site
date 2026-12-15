@@ -295,7 +295,7 @@ function secApply(b) {
   });
 }
 
-/* ---- Exec team + Managing Directors ---- */
+/* ---- Exec team + Senior Advisory Board ---- */
 function secExec(b) {
   b.innerHTML =
     '<div class="card"><h3 class="card__title">Contact email</h3>' +
@@ -304,7 +304,7 @@ function secExec(b) {
         esc(data.org.contactEmail || '') + '">' +
       '<span class="fld__h">Leave blank to use the first board member below who lists an email.</span></label></div>' +
     group('executiveBoard', 'Executive board') +
-    group('managingDirectors', 'Managing directors');
+    group('managingDirectors', 'Senior advisory board');
 
   ['executiveBoard', 'managingDirectors'].forEach(function (g) {
     wireGroup(b, g);
