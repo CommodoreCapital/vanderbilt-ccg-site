@@ -319,6 +319,9 @@
     el.innerHTML = '<span class="cta__status"><span class="cta__dot"></span>' + esc(a.headline) + '</span>';
   };
 
+  /* Menu and footer link. The HTML says "Applications", which is true either
+     way; it only becomes "Apply Now" while there is a form to fill in. */
+  R.applyNav       = function (el, d) { el.textContent = applyIsLive(d) ? 'Apply Now' : 'Applications'; };
   R.applyHeadline  = function (el, d) { el.textContent = d.apply.headline; };
   R.applySubhead   = function (el, d) { el.textContent = d.apply.subhead; };
   R.tagline        = function (el, d) { el.textContent = d.org.tagline; };

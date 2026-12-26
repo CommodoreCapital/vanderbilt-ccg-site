@@ -235,7 +235,8 @@ ul{margin:0; padding:0; list-style:none}
 }
 .hero__actions{ margin-top:2.4rem; display:flex; flex-wrap:wrap; gap:.9rem }
 .hero__scroll{
-  position:absolute; left:50%; bottom:26px; transform:translateX(-50%); z-index:1;
+  /* Right-hand side, clear of the hero buttons, which can reach the middle. */
+  position:absolute; right:clamp(20px,4vw,56px); bottom:26px; z-index:1;
   font-size:.64rem; letter-spacing:.24em; text-transform:uppercase; color:var(--text-on-dark-2);
   display:flex; flex-direction:column; align-items:center; gap:.6rem;
 }
@@ -245,7 +246,7 @@ ul{margin:0; padding:0; list-style:none}
   animation:scrollPulse 2.4s ease-in-out infinite;
 }
 @keyframes scrollPulse{ 0%,100%{opacity:.3; transform:scaleY(.6); transform-origin:top} 50%{opacity:1; transform:scaleY(1)} }
-@media (max-width:700px){ .hero__scroll{ display:none } }
+@media (max-width:900px){ .hero__scroll{ display:none } }
 
 /* page header for interior pages */
 .pagehead{
@@ -366,7 +367,9 @@ ul{margin:0; padding:0; list-style:none}
    ========================================================================== */
 /* auto-FILL (not auto-fit) keeps empty tracks, so a 3-person row and a 5-person
    row render cards at the same size instead of stretching the short row. */
-.team-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(178px,1fr)); gap:clamp(18px,2vw,28px) }
+/* Never more than four across, so a board of six to eight fills its rows. */
+.team-grid{ --gap:clamp(18px,2vw,28px); display:grid; gap:var(--gap);
+  grid-template-columns:repeat(auto-fill,minmax(max(178px,calc((100% - 3*var(--gap))/4)),1fr)) }
 .member__photo{
   aspect-ratio:4/5; overflow:hidden; background:var(--paper-2); border-radius:var(--radius);
   position:relative;
@@ -402,8 +405,11 @@ ul{margin:0; padding:0; list-style:none}
   /* Force one card per row: the row layout below needs the full width, and
      without this an auto-fill change could squeeze the bio to a few chars. */
   .team-grid{ grid-template-columns:1fr; gap:22px }
-  .member{ display:grid; grid-template-columns:112px 1fr; gap:16px; align-items:start }
-  .member__photo{ aspect-ratio:4/5 }
+  /* Photo on the left; name, role, bio and links stacked beside it. The last
+     row soaks up spare height so short cards stay tight. */
+  .member{ display:grid; grid-template-columns:112px 1fr; grid-template-rows:repeat(4,auto) 1fr; column-gap:16px; align-items:start }
+  .member > *{ grid-column:2 }
+  .member .member__photo{ grid-column:1; grid-row:1 / span 5; aspect-ratio:4/5 }
   .member__name{ margin-top:0 }
   .member__bio{ margin-top:.6rem; font-size:.88rem }
 }
